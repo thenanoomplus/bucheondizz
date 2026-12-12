@@ -7,19 +7,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('.header');
   const topBtn = document.getElementById('topBtn');
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 30) {
-      header.classList.add('scrolled');
-      if (topBtn) topBtn.classList.add('visible');
-    } else {
-      header.classList.remove('scrolled');
-      if (topBtn) topBtn.classList.remove('visible');
-    }
-  });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const onHeaderScroll = () => {
+    header.classList.toggle('scrolled', window.scrollY > 30);
+    if (topBtn) topBtn.classList.toggle('visible', window.scrollY > window.innerHeight * 0.8);
+  };
+  window.addEventListener('scroll', onHeaderScroll, { passive: true });
+  onHeaderScroll();
 
   if (topBtn) {
     topBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }
 
@@ -28,17 +27,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileDrawer = document.getElementById('mobileDrawer');
 
   if (mobileToggle && mobileDrawer) {
+    const setDrawer = (open) => {
+      mobileToggle.classList.toggle('active', open);
+      mobileToggle.setAttribute('aria-expanded', String(open));
+      mobileDrawer.classList.toggle('open', open);
+    };
+
     mobileToggle.addEventListener('click', () => {
-      mobileToggle.classList.toggle('active');
-      mobileDrawer.classList.toggle('open');
+      setDrawer(!mobileDrawer.classList.contains('open'));
     });
 
     // Close mobile drawer when clicking links
-    mobileDrawer.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileToggle.classList.remove('active');
-        mobileDrawer.classList.remove('open');
-      });
+    mobileDrawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setDrawer(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDrawer(false);
     });
   }
 
@@ -67,35 +71,48 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const resultBox = document.getElementById('resultBox');
+  const setLevel = (level) => { if (resultBox) resultBox.dataset.level = level; };
+
   function updateChecklistResult() {
     const checkedCount = document.querySelectorAll('.check-item.active').length;
     if (resultCountBadge) {
       resultCountBadge.textContent = checkedCount;
     }
+    // 선택한 항목 수만큼 수평계가 기운다
+    if (resultBox) resultBox.style.setProperty('--tilt', `${checkedCount * -3.5}deg`);
 
     if (checkedCount === 0) {
       resultStatus.textContent = adviceMap.none.status;
       resultAdvice.textContent = adviceMap.none.advice;
-      resultStatus.style.color = 'var(--primary-900)';
+      setLevel('none');
     } else if (checkedCount <= 2) {
       resultStatus.textContent = adviceMap.low.status;
       resultAdvice.textContent = adviceMap.low.advice;
-      resultStatus.style.color = '#0284c7';
+      setLevel('low');
     } else if (checkedCount <= 4) {
       resultStatus.textContent = adviceMap.mid.status;
       resultAdvice.textContent = adviceMap.mid.advice;
-      resultStatus.style.color = '#d97706';
+      setLevel('mid');
     } else {
       resultStatus.textContent = adviceMap.high.status;
       resultAdvice.textContent = adviceMap.high.advice;
-      resultStatus.style.color = '#dc2626';
+      setLevel('high');
     }
   }
 
   checkItems.forEach(item => {
-    item.addEventListener('click', () => {
-      item.classList.toggle('active');
+    const toggle = () => {
+      const on = item.classList.toggle('active');
+      item.setAttribute('aria-checked', String(on));
       updateChecklistResult();
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        toggle();
+      }
     });
   });
 
@@ -115,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <h4>3. 부천코엔이비인후과의원의 정밀 진단 및 치료법</h4>
         <p>• <strong>디지털 비디오 안진검사(VOG)</strong>: 어지럼 유발 안진(눈동자 떨림) 방향과 각도를 면밀히 분석하여 3개의 반고리관 중 어느 반고리관에 이석이 위치하는지(후반고리관/수평반고리관/상반고리관) 정확하게 진단합니다.</p>
-        <p>• <strong>이석정복술(체위교정치료)</strong>: 에플리(Epley), 바비큐(Barbecue) 등의 정밀 수기 요법을 통해 이석을 원래 위치로 안전하게 되돌려놓으며, 1~2회의 치료만으로도 90% 이상 드라마틱한 호전을 기대할 수 있습니다.</p>
+        <p>• <strong>이석정복술(체위교정치료)</strong>: 에플리(Epley), 바비큐(Barbecue) 등의 정밀 수기 요법을 통해 이석을 원래 위치로 안전하게 되돌려놓으며, 2~3회의 치료만으로도 90% 호전을 기대할 수 있습니다.</p>
       `
     },
     vestibular: {
@@ -161,20 +178,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCloseBtn = document.getElementById('modalCloseBtn');
   const modalCloseFooter = document.getElementById('modalCloseFooter');
 
+  let lastFocus = null;
+
   function openDiseaseModal(key) {
     const data = diseaseData[key];
     if (!data || !diseaseModal) return;
 
-    modalTitle.innerHTML = `${data.title} <span class="section-badge" style="font-size:0.75rem; margin-left:8px; vertical-align:middle;">${data.badge}</span>`;
+    modalTitle.innerHTML = `${data.title} <span class="modal-badge">${data.badge}</span>`;
     modalBody.innerHTML = data.content;
+    modalBody.scrollTop = 0;
+    diseaseModal.dataset.part = key;
+    lastFocus = document.activeElement;
     diseaseModal.classList.add('active');
+    modalCloseBtn.focus();
     document.body.style.overflow = 'hidden';
   }
 
   function closeDiseaseModal() {
-    if (diseaseModal) {
+    if (diseaseModal && diseaseModal.classList.contains('active')) {
       diseaseModal.classList.remove('active');
       document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
   }
 
@@ -192,11 +216,44 @@ document.addEventListener('DOMContentLoaded', () => {
     diseaseModal.addEventListener('click', (e) => {
       if (e.target === diseaseModal) closeDiseaseModal();
     });
+    document.addEventListener('keydown', (e) => {
+      if (!diseaseModal.classList.contains('active')) return;
+      if (e.key === 'Escape') closeDiseaseModal();
+      if (e.key === 'Tab') {
+        const f = [...diseaseModal.querySelectorAll('button, a[href], [tabindex="0"]')];
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   }
 
-  // 5. Scroll Trigger Animations (IntersectionObserver)
-  const fadeElems = document.querySelectorAll('.fade-up');
-  if ('IntersectionObserver' in window) {
+  // 5. 제목: 낱말 단위로 나눠, 기울어 있다가 수평을 찾는 모션
+  document.querySelectorAll('[data-settle]').forEach(el => {
+    let i = 0;
+    const walk = (node) => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === Node.ELEMENT_NODE) { walk(child); return; }
+        if (child.nodeType !== Node.TEXT_NODE || !child.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (!part.trim()) { frag.append(' '); return; }
+          const w = document.createElement('span');
+          w.className = 'w';
+          w.style.setProperty('--i', i++);
+          w.textContent = part;
+          frag.append(w);
+        });
+        child.replaceWith(frag);
+      });
+    };
+    walk(el);
+  });
+
+  // 6. 화면에 들어올 때 한 번만 재생
+  const revealElems = document.querySelectorAll('[data-settle], [data-rise], [data-frame], [data-line]');
+  if ('IntersectionObserver' in window && !reduceMotion) {
     const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -204,13 +261,74 @@ document.addEventListener('DOMContentLoaded', () => {
           obs.unobserve(entry.target);
         }
       });
-    }, {
-      rootMargin: '0px 0px -50px 0px',
-      threshold: 0.1
-    });
-
-    fadeElems.forEach(el => observer.observe(el));
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    revealElems.forEach(el => observer.observe(el));
   } else {
-    fadeElems.forEach(el => el.classList.add('in-view'));
+    revealElems.forEach(el => el.classList.add('in-view'));
   }
+
+  // 7. 질환 글을 읽는 위치에 따라 속귀 그림의 강조 부위 전환
+  const diseaseEar = document.getElementById('diseaseEar');
+  const diseaseBlocks = [...document.querySelectorAll('.disease[data-part]')];
+  const navLinks = [...document.querySelectorAll('.nav-links .nav-link')];
+  if ('IntersectionObserver' in window) {
+    const focusObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && window.setEarFocus) window.setEarFocus(diseaseEar, entry.target.dataset.part);
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    diseaseBlocks.forEach(b => focusObserver.observe(b));
+
+    // 현재 보고 있는 메뉴 표시
+    const navObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const link = navLinks.find(l => l.getAttribute('href') === `#${entry.target.id}`);
+        if (link) link.classList.toggle('active', entry.isIntersecting);
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(l => navObserver.observe(document.querySelector(l.getAttribute('href'))));
+  }
+
+  // 8. 안진 파형: 왼쪽의 큰 흔들림이 오른쪽으로 갈수록 잦아들어 수평이 된다
+  const trace = document.getElementById('trace');
+  const live = trace && trace.querySelector('.trace-live');
+  if (trace) {
+    let d = 'M0 100';
+    const beats = 34;
+    for (let b = 0; b < beats; b++) {
+      const x0 = (b / beats) * 1440;
+      const step = 1440 / beats;
+      const amp = 84 * Math.pow(1 - b / beats, 1.5) * (0.82 + 0.18 * Math.sin(b * 2.3));
+      // 느린 성분(서서히 상승) → 빠른 성분(급격한 복귀)
+      d += ` L${(x0 + step * 0.1).toFixed(1)} ${(100 + amp).toFixed(1)}`;
+      d += ` Q${(x0 + step * 0.5).toFixed(1)} ${(100 - amp * 0.1).toFixed(1)} ${(x0 + step * 0.92).toFixed(1)} ${(100 - amp).toFixed(1)}`;
+    }
+    d += ' L1440 100 L1600 100';
+    trace.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+  }
+
+  // 9. 스크롤 연동: 파형 그리기 + 사진의 아주 작은 이동
+  const photos = [...document.querySelectorAll('[data-frame] img')];
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    if (live) {
+      const r = trace.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.75)));
+      live.style.setProperty('--rest', `${reduceMotion ? 0 : ((1 - p) * 100).toFixed(1)}%`);
+    }
+    if (!reduceMotion) {
+      photos.forEach(img => {
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > vh + 50) return;
+        const k = (r.top + r.height / 2 - vh / 2) / vh;
+        img.style.setProperty('--shift', `${(k * -2.4).toFixed(2)}%`);
+      });
+    }
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  onScroll();
 });
