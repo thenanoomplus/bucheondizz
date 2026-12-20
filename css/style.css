@@ -214,7 +214,7 @@ strong { font-weight: 500; color: var(--ink); }
 .frame { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--mist); }
 .frame img {
   width: 100%; height: 100%; object-fit: cover;
-  transform: translateY(var(--shift, 0)) scale(var(--zoom, 1.06));
+  transform: scale(var(--zoom, 1.06));
 }
 
 /* ---- 질환 ---- */
@@ -457,12 +457,8 @@ strong { font-weight: 500; color: var(--ink); }
   .js [data-settle] .w { opacity: 0; }
   .js [data-settle].in-view .w { animation: settle 1.5s var(--ease) both; animation-delay: calc(var(--i) * 75ms); }
 
-  .js [data-rise] { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease), transform 1.1s var(--ease); transition-delay: 0.15s; }
+  .js [data-rise] { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease), transform 1.1s var(--ease); }
   .js [data-rise].in-view { opacity: 1; transform: none; }
-
-  .js [data-frame] { background: none; }
-  .js [data-frame] img { clip-path: inset(100% 0 0 0); transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.15, 1); }
-  .js [data-frame].in-view img { clip-path: inset(0); }
 
   .js [data-line]::before { transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(0.65, 0, 0.15, 1); }
   .js [data-line].in-view::before { transform: none; }
@@ -471,6 +467,23 @@ strong { font-weight: 500; color: var(--ink); }
   .step:nth-child(2)::before, .step:nth-child(2) > * { transition-delay: 0.45s !important; }
   .step:nth-child(3)::before, .step:nth-child(3) > * { transition-delay: 0.8s !important; }
 }
+
+/* 사진: 시간이 아니라 스크롤 위치에 직접 연결된다. 브라우저가 JS 없이 합성 단계에서 처리해 끊기지 않으며,
+   지원하지 않는 브라우저에서는 사진이 처음부터 그대로 보인다. */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* overflow: hidden은 스크롤 상자로 취급되어 타임라인이 끊기므로 clip을 쓴다 */
+    [data-frame] { overflow: clip; view-timeline: --photo block; }
+    [data-frame] img {
+      animation: photo-in linear both, photo-drift linear both;
+      animation-timeline: --photo, --photo;
+      animation-range: entry 0px entry 280px, cover;
+      will-change: opacity, scale, translate;
+    }
+  }
+}
+@keyframes photo-in { from { opacity: 0; scale: 1.1; } to { opacity: 1; scale: 1; } }
+@keyframes photo-drift { from { translate: 0 -2.4%; } to { translate: 0 2.4%; } }
 
 @keyframes settle {
   0% { opacity: 0; transform: translateY(0.35em) rotate(5deg); }

@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 6. 화면에 들어올 때 한 번만 재생
-  const revealElems = document.querySelectorAll('[data-settle], [data-rise], [data-frame], [data-line]');
+  const revealElems = document.querySelectorAll('[data-settle], [data-rise], [data-line]');
   if ('IntersectionObserver' in window && !reduceMotion) {
     const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
           obs.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
     revealElems.forEach(el => observer.observe(el));
   } else {
     revealElems.forEach(el => el.classList.add('in-view'));
@@ -307,8 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
     trace.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
   }
 
-  // 9. 스크롤 연동: 파형 그리기 + 사진의 아주 작은 이동
-  const photos = [...document.querySelectorAll('[data-frame] img')];
+  // 9. 스크롤 연동: 파형 그리기 (사진의 스크롤 연동은 CSS view-timeline이 맡는다)
   let ticking = false;
   const onScroll = () => {
     ticking = false;
@@ -317,14 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = trace.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.75)));
       live.style.setProperty('--rest', `${reduceMotion ? 0 : ((1 - p) * 100).toFixed(1)}%`);
-    }
-    if (!reduceMotion) {
-      photos.forEach(img => {
-        const r = img.parentElement.getBoundingClientRect();
-        if (r.bottom < -50 || r.top > vh + 50) return;
-        const k = (r.top + r.height / 2 - vh / 2) / vh;
-        img.style.setProperty('--shift', `${(k * -2.4).toFixed(2)}%`);
-      });
     }
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };

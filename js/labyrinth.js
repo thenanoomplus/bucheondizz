@@ -112,11 +112,17 @@
   class Ear {
     constructor(canvas) {
       this.canvas = canvas;
-      this.ctx = canvas.getContext('2d');
+      // 가는 선 수백 개는 GPU 경로보다 CPU 래스터가 일정하게 빠르다 (스크롤 끊김 방지)
+      this.ctx = canvas.getContext('2d', { willReadFrequently: true });
       this.state = flat(FOCUS[canvas.dataset.ear] || FOCUS.all);
       this.target = this.state.slice();
       this.born = null;
       this.visible = false;
+    }
+
+    // 처음 그려지는 중이거나 강조 부위가 바뀌는 중
+    busy(now) {
+      return this.born === null || now - this.born < 3000 || this.state.some((v, i) => Math.abs(v - this.target[i]) > 0.02);
     }
 
     focus(name) { if (FOCUS[name]) this.target = flat(FOCUS[name]); }
@@ -234,13 +240,21 @@
   }
 
   const ears = [...document.querySelectorAll('canvas[data-ear]')].map((c) => new Ear(c));
-  let raf = 0, lastT = 0;
+  let raf = 0, lastT = 0, clock = 0, scrolledAt = -1e9;
+  window.addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
 
   function loop(now) {
     raf = 0;
     const live = ears.filter((e) => e.visible && e.canvas.offsetParent !== null);
     if (reduce.matches) { live.forEach((e) => e.draw(now, true)); return; }
-    if (now - lastT > 30) { lastT = now; live.forEach((e) => e.draw(now, false)); } // 약 30fps
+    if (now - lastT > 30) { // 약 30fps
+      // 스크롤 중에는 잔잔한 흔들림을 잠시 쉬어 스크롤에 자원을 양보하고, 멈춘 자세에서 그대로 이어간다
+      const scrolling = now - scrolledAt < 140;
+      const due = live.filter((e) => !scrolling || e.busy(clock));
+      if (due.length) clock += Math.min(now - lastT, 50);
+      lastT = now;
+      due.forEach((e) => e.draw(clock, false));
+    }
     if (live.length) raf = requestAnimationFrame(loop);
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
