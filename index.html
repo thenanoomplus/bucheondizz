@@ -60,11 +60,12 @@
     "@type": "MedicalClinic",
     "name": "부천코엔이비인후과의원",
     "alternateName": "부천코엔이비인후과 어지럼증 클리닉",
-    "description": "부천 오정구에서 이석증, 전정신경염, 메니에르병 등 어지럼증을 비디오안진검사(VNG)와 정밀 청력검사로 진단하고 치료하는 이비인후과 전문 병원입니다.",
+    "description": "부천 오정구에서 이석증, 전정신경염, 메니에르병 등 어지럼증을 비디오안진검사(VNG)와 정밀 청력검사로 진단하고 치료하는 이비인후과 의원입니다.",
     "url": "https://xn--cm2bx4h9zhp7d7ew2o.kr/",
     "image": "https://xn--cm2bx4h9zhp7d7ew2o.kr/assets/images/hero.png",
     "logo": "https://xn--cm2bx4h9zhp7d7ew2o.kr/assets/images/hospital-logo.png",
     "telephone": "+82-32-677-5075",
+    "hasMap": "https://map.naver.com/p/search/%EB%B6%80%EC%B2%9C%EC%BD%94%EC%97%94%EC%9D%B4%EB%B9%84%EC%9D%B8%ED%9B%84%EA%B3%BC%EC%9D%98%EC%9B%90",
     "priceRange": "$$",
     "medicalSpecialty": "Otolaryngologic",
     "address": {
@@ -142,7 +143,7 @@
       },
       {
         "@type": "Question",
-        "name": "부천 전정신경염 증상은 무엇인가요?",
+        "name": "전정신경염 증상은 무엇인가요?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "가만히 있어도 며칠간 세상이 심하게 도는 듯한 어지럼증, 보행 시 한쪽으로 쏠리는 증상, 심한 구토가 특징이며 감기 등 바이러스 감염 이후 발병하는 경우가 많습니다."
@@ -150,7 +151,7 @@
       },
       {
         "@type": "Question",
-        "name": "부천 메니에르병은 어떤 증상이 나타나나요?",
+        "name": "메니에르병은 어떤 증상이 나타나나요?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "20분에서 수 시간 지속되는 반복적인 회전성 어지럼과 함께 이명, 청력 저하, 귀 먹먹함(이충만감)이 함께 나타나는 것이 특징이며 방음부스 정밀 청력검사로 감별할 수 있습니다."
@@ -225,12 +226,13 @@
        ========================================================================== -->
   <section class="hero" id="hero">
     <div class="wrap hero-top">
-      <p class="label hero-label">부천코엔이비인후과 어지럼증 · 전정기능 클리닉</p>
-
-      <h1 class="hero-title" data-settle>
-        <span class="muted">반복되는 어지럼증,</span><br>
-        원인을 정확히 찾아야<br>
-        근본적인 치료가 가능합니다.
+      <h1 class="hero-heading">
+        <span class="label hero-label">부천 어지럼증 클리닉 · 부천코엔이비인후과</span>
+        <span class="hero-title" data-settle>
+          <span class="muted">반복되는 어지럼증,</span><br>
+          원인을 정확히 찾아야<br>
+          근본적인 치료가 가능합니다.
+        </span>
       </h1>
 
       <canvas class="hero-ear" data-ear="all" aria-hidden="true"></canvas>
@@ -508,7 +510,7 @@
 
         <!-- 4. 비디오 안진기록장치 -->
         <article class="device device--d">
-          <div class="frame" data-frame><img src="assets/images/equipment-dvr-camera.webp" alt="비디오 안진기록장치 VOG DVR 카메라" decoding="async" width="1024" height="768"></div>
+          <div class="frame" data-frame><img src="assets/images/equipment-dvr-camera.webp" alt="비디오 안진기록장치 VNG DVR 카메라" decoding="async" width="1024" height="768"></div>
           <div class="device-text" data-rise>
             <div class="device-meta"><span>전정기능 안진검사</span><span lang="en">Video Nystagmography (VNG)</span></div>
             <h3>디지털 비디오 안진기록장치</h3>
@@ -576,7 +578,7 @@
 
       <div class="doctor">
         <div class="doctor-photo">
-          <div class="frame" data-frame><img src="assets/images/doctor-profile.webp" alt="부천코엔이비인후과의원 대표원장" decoding="async" width="438" height="400"></div>
+          <div class="frame" data-frame><img src="assets/images/doctor-profile.webp" alt="부천코엔이비인후과의원 대표원장 최성웅 이비인후과 전문의" decoding="async" width="438" height="400"></div>
         </div>
 
         <div class="doctor-words">
@@ -657,7 +659,40 @@
   </section>
 
   <!-- ==========================================================================
-       7. 진료시간 & 오시는 길
+       7. 자주 묻는 질문 (문구를 고칠 때는 head의 FAQPage 구조화 데이터도 똑같이 수정)
+       ========================================================================== -->
+  <section class="section section--mist" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">FAQ</p>
+        <h2 class="section-title" data-settle>
+          부천 어지럼증 진료, <span class="strong">자주 묻는 질문</span>
+        </h2>
+      </div>
+
+      <div class="faq">
+        <div class="faq-item" data-line>
+          <h3>부천에서 어지럼증 진료는 어디서 받을 수 있나요?</h3>
+          <p>경기도 부천시 오정구 소사로 754, 3층 부천코엔이비인후과의원에서 비디오안진검사(VNG)와 정밀 청력검사를 통해 어지럼증의 원인을 감별하고 이석증, 전정신경염, 메니에르병에 맞는 치료를 진행합니다.</p>
+        </div>
+        <div class="faq-item" data-line>
+          <h3>부천 이석증(BPPV) 치료는 어떻게 진행되나요?</h3>
+          <p>비디오안진검사로 이석이 위치한 반고리관을 확인한 뒤, 에플리·바비큐 등 체위교정치료(이석정복술)로 이석을 제자리로 되돌립니다. 대개 2~3회 치료로 호전을 기대할 수 있습니다.</p>
+        </div>
+        <div class="faq-item" data-line>
+          <h3>전정신경염 증상은 무엇인가요?</h3>
+          <p>가만히 있어도 며칠간 세상이 심하게 도는 듯한 어지럼증, 보행 시 한쪽으로 쏠리는 증상, 심한 구토가 특징이며 감기 등 바이러스 감염 이후 발병하는 경우가 많습니다.</p>
+        </div>
+        <div class="faq-item" data-line>
+          <h3>메니에르병은 어떤 증상이 나타나나요?</h3>
+          <p>20분에서 수 시간 지속되는 반복적인 회전성 어지럼과 함께 이명, 청력 저하, 귀 먹먹함(이충만감)이 함께 나타나는 것이 특징이며 방음부스 정밀 청력검사로 감별할 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       8. 진료시간 & 오시는 길
        ========================================================================== -->
   <section class="section" id="location">
     <div class="wrap">
@@ -731,7 +766,7 @@
   </main>
 
   <!-- ==========================================================================
-       8. Footer
+       9. Footer
        ========================================================================== -->
   <footer class="footer">
     <div class="footer-panel">
