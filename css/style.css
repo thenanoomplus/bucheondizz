@@ -441,6 +441,7 @@ strong { font-weight: 500; color: var(--ink); }
 /* ---- 질환별 페이지 ---- */
 .page--bppv { --c: var(--green); --logo: var(--logo-green); }
 .page--vestibular { --c: var(--teal); --logo: var(--logo-teal); }
+.page--guide { --c: var(--teal); --logo: var(--logo-teal); }
 .page--meniere { --c: var(--amber); --logo: var(--logo-amber); }
 .crumbs { position: relative; z-index: 1; font-size: 15px; color: #5d6b69; }
 .crumbs ol { display: flex; flex-wrap: wrap; list-style: none; }
@@ -484,6 +485,21 @@ strong { font-weight: 500; color: var(--ink); }
 .page-more .icon { font-size: 0.7em; transition: transform 0.4s var(--ease); }
 .page-more a:hover .icon { transform: translate(4px, -4px); }
 .page-visit .text-link { margin-top: 20px; }
+.hero--page + .section--deep, .hero--page + .section--sos { padding-top: clamp(64px, 8vw, 128px); }
+.page-devices > .device { grid-column: 1; }
+.page-devices { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(72px, 9vw, 152px); }
+.page-note { max-width: 44em; margin-top: 24px; }
+.page-links { display: flex; flex-wrap: wrap; gap: 0 36px; margin-top: 12px; }
+.page-gap { height: var(--section); }
+.section--sos { background: #fbf1ef; }
+.sos { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: end; }
+.sos-list { grid-column: 1 / span 7; border-top: 1px solid var(--red); }
+.sos-list li { padding: 16px 0; border-bottom: 1px solid #ecd3cf; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.5; color: var(--ink); }
+.sos-call { grid-column: 9 / -1; }
+.sos-call p { font-size: clamp(18px, 1.35vw, 21px); color: var(--ink); }
+.sos-btn { margin-top: 24px; background: var(--red); border-color: var(--red); color: var(--white); }
+.sos-btn:hover { background: var(--ink); border-color: var(--ink); }
+.way-map { margin-top: 40px; }
 .reviewed { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 16px; color: #5d6b69; }
 .reviewed span { font-weight: 500; color: var(--c); }
 .reviewed a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -592,7 +608,9 @@ strong { font-weight: 500; color: var(--ink); }
   .stage { display: block; }
   .stage h4 { margin: 12px 0 14px; }
 
-  .prose, .page-symptoms, .device--page { display: block; }
+  .prose, .page-symptoms, .device--page, .sos { display: block; }
+  .sos-call { margin-top: 32px; }
+  .sos-btn { width: 100%; }
   .prose h2 { margin-bottom: 24px; }
   .page-symptoms .symptoms { display: block; }
   .section--deep .stage h3 { margin: 12px 0 14px; }
