@@ -484,6 +484,10 @@ strong { font-weight: 500; color: var(--ink); }
 .page-more .icon { font-size: 0.7em; transition: transform 0.4s var(--ease); }
 .page-more a:hover .icon { transform: translate(4px, -4px); }
 .page-visit .text-link { margin-top: 20px; }
+.reviewed { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 16px; color: #5d6b69; }
+.reviewed span { font-weight: 500; color: var(--c); }
+.reviewed a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.reviewed a:hover { color: var(--c); }
 
 /* ==========================================================================
    모션: 기울어진 것이 수평을 찾는다 (JS가 있을 때만 숨김 상태에서 시작)
